@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>學生生活費管理系統</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="page-bg"></div>
+
+    <header class="hero">
+        <nav class="navbar">
+            <div class="logo">Budget<span>Life</span></div>
+            <a href="#calculator" class="nav-btn">開始計算</a>
+        </nav>
+
+        <section class="hero-content">
+            <div class="hero-text">
+                <p class="tag">學生理財工具</p>
+                <h1>學生生活費管理系統</h1>
+                <p class="hero-desc">
+                    透過簡單的收入與支出輸入，快速計算本月總支出、剩餘金額與儲蓄率，
+                    幫助學生更了解自己的生活費使用狀況。
+                </p>
+                <div class="hero-actions">
+                    <a href="#calculator" class="primary-btn">立即分析</a>
+                    <a href="#tips" class="secondary-btn">查看理財建議</a>
+                </div>
+            </div>
+
+            <div class="hero-card">
+                <div class="card-icon">💰</div>
+                <h2>每月預算檢查</h2>
+                <p>收入、餐費、交通、娛樂、其他支出一次整理。</p>
+                <div class="mini-list">
+                    <span>總支出</span>
+                    <span>剩餘金額</span>
+                    <span>儲蓄率</span>
+                </div>
+            </div>
+        </section>
+    </header>
+
+    <main>
+        <section class="intro section-card">
+            <h2>網站功能介紹</h2>
+            <p>
+                現在許多學生每個月都有固定生活費，但如果沒有記錄，很容易不知道錢花到哪裡。
+                本網站使用 Python Flask 製作計算功能，讓使用者可以輸入每月收入與各項支出，
+                系統會自動分析財務狀況並提供建議。
+            </p>
+        </section>
+
+        <section id="calculator" class="calculator-area">
+            <div class="form-panel section-card">
+                <h2>生活費計算</h2>
+                <p class="small-text">請輸入本月收入與支出金額，單位為新台幣。</p>
+
+                {% if error %}
+                <div class="error-box">{{ error }}</div>
+                {% endif %}
+
+                <form method="POST">
+                    <div class="form-grid">
+                        <label>
+                            每月收入
+                            <input type="number" name="income" min="0" placeholder="例如：18000" required>
+                        </label>
+                        <label>
+                            餐費
+                            <input type="number" name="food" min="0" placeholder="例如：7000" required>
+                        </label>
+                        <label>
+                            交通費
+                            <input type="number" name="transport" min="0" placeholder="例如：1500" required>
+                        </label>
+                        <label>
+                            娛樂費
+                            <input type="number" name="entertainment" min="0" placeholder="例如：2500" required>
+                        </label>
+                        <label class="full">
+                            其他支出
+                            <input type="number" name="other" min="0" placeholder="例如：1000" required>
+                        </label>
+                    </div>
+                    <button type="submit" class="submit-btn">開始分析</button>
+                </form>
+            </div>
+
+            <div class="result-panel section-card">
+                <h2>分析結果</h2>
+
+                {% if result %}
+                <div class="status {{ result.level }}">
+                    {{ result.status }}
+                </div>
+
+                <div class="result-grid">
+                    <div class="result-item">
+                        <span>總收入</span>
+                        <strong>{{ result.income }} 元</strong>
+                    </div>
+                    <div class="result-item">
+                        <span>總支出</span>
+                        <strong>{{ result.total_expense }} 元</strong>
+                    </div>
+                    <div class="result-item">
+                        <span>剩餘金額</span>
+                        <strong>{{ result.balance }} 元</strong>
+                    </div>
+                    <div class="result-item">
+                        <span>儲蓄率</span>
+                        <strong>{{ result.saving_rate }}%</strong>
+                    </div>
+                </div>
+
+                <div class="bar-box">
+                    <div class="bar-title">
+                        <span>支出比例</span>
+                        <span>{{ result.expense_rate }}%</span>
+                    </div>
+                    <div class="bar">
+                        <div class="bar-fill" style="width: {{ result.expense_rate if result.expense_rate <= 100 else 100 }}%;"></div>
+                    </div>
+                </div>
+
+                <div class="advice-box">
+                    <h3>系統建議</h3>
+                    <p>{{ result.advice }}</p>
+                </div>
+                {% else %}
+                <div class="empty-result">
+                    <p>請先輸入資料並按下「開始分析」，這裡會顯示你的生活費分析結果。</p>
+                </div>
+                {% endif %}
+            </div>
+        </section>
+
+        <section id="tips" class="tips section-card">
+            <h2>學生理財小建議</h2>
+            <div class="tips-grid">
+                <div class="tip-card">
+                    <span>01</span>
+                    <h3>每月先存一點</h3>
+                    <p>拿到生活費後，可以先存 10%，剩下的再安排支出。</p>
+                </div>
+                <div class="tip-card">
+                    <span>02</span>
+                    <h3>減少衝動消費</h3>
+                    <p>購買非必要物品前，可以先思考是否真的需要。</p>
+                </div>
+                <div class="tip-card">
+                    <span>03</span>
+                    <h3>記錄固定支出</h3>
+                    <p>餐費、交通費、訂閱費都可以記下來，月底比較好檢查。</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>學生生活費管理系統｜資訊管理系</p>
+        <p>學號：請修改成你的學號　姓名：請修改成你的姓名</p>
+    </footer>
+</body>
+</html>
